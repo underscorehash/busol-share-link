@@ -4,42 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Busol - Ouverture...</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📍</text></svg>">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #6B9B8A 0%, #4A7C59 100%);
             color: white;
-            margin: 0;
-            padding: 20px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
+            padding: 20px;
         }
         
         .container {
             max-width: 400px;
+            width: 100%;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 20px;
             padding: 30px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
         
         .logo {
             font-size: 48px;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             color: #D4AF7A;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 30px;
         }
         
         .spinner {
             width: 40px;
             height: 40px;
             border: 4px solid rgba(255, 255, 255, 0.3);
-            border-top: 4px solid white;
+            border-top: 4px solid #D4AF7A;
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin: 20px auto;
@@ -58,24 +73,28 @@
             padding: 15px 30px;
             border-radius: 12px;
             font-weight: 600;
-            margin: 10px;
+            margin: 10px 5px;
             transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
         }
         
         .btn:hover {
             background: #B8944A;
             transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
         
         .btn-outline {
             background: transparent;
             color: white;
-            border: 2px solid white;
+            border: 2px solid rgba(255, 255, 255, 0.7);
         }
         
         .btn-outline:hover {
-            background: white;
-            color: #6B9B8A;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
         }
         
         .address-info {
@@ -84,22 +103,80 @@
             padding: 20px;
             margin: 20px 0;
             border-left: 4px solid #D4AF7A;
+            text-align: left;
+        }
+        
+        .address-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #D4AF7A;
         }
         
         .code {
             font-family: 'Courier New', monospace;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 5px 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
             border-radius: 6px;
             font-size: 14px;
+            display: inline-block;
+            margin-top: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        
+        .status-loading {
+            background: rgba(212, 175, 122, 0.2);
+            border: 1px solid rgba(212, 175, 122, 0.5);
+        }
+        
+        .status-success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+        
+        .status-error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+        
+        .help-text {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .logo {
+                font-size: 36px;
+            }
+            
+            .btn {
+                display: block;
+                margin: 10px 0;
+                width: 100%;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="logo">BUSOL</div>
+        <div class="subtitle">Géolocalisation & Transport</div>
         
-        <div id="loading">
+        <div id="loading" class="status status-loading">
             <div class="spinner"></div>
             <h2>Ouverture de l'application...</h2>
             <p>Redirection automatique en cours</p>
@@ -109,79 +186,156 @@
             <h2>🔗 Adresse Partagée</h2>
             
             <div class="address-info">
-                <h3 id="address-title">Chargement...</h3>
-                <p>Code Busol : <span class="code" id="busol-code"></span></p>
+                <div class="address-title" id="address-title">Chargement...</div>
+                <div>Code Busol : <span class="code" id="busol-code">---</span></div>
             </div>
+            
+            <div id="status-container"></div>
             
             <a href="#" id="open-app-btn" class="btn">
                 📱 Ouvrir dans Busol
             </a>
             
-            <br>
-            
-            <a href="https://play.google.com/store/search?q=busol" class="btn btn-outline">
+            <a href="https://play.google.com/store/search?q=busol&c=apps" class="btn btn-outline" target="_blank">
                 ⬇️ Télécharger Busol
             </a>
             
-            <p style="font-size: 14px; opacity: 0.8; margin-top: 20px;">
-                Si l'app ne s'ouvre pas automatiquement, utilisez le bouton ci-dessus
-            </p>
+            <div class="help-text">
+                💡 Si l'app ne s'ouvre pas automatiquement, utilisez le bouton "Ouvrir dans Busol" ci-dessus ou téléchargez l'application.
+            </div>
+        </div>
+        
+        <div id="error" style="display: none;">
+            <h2>❌ Lien invalide</h2>
+            <p>Aucun code Busol trouvé dans ce lien.</p>
+            
+            <a href="https://play.google.com/store/search?q=busol&c=apps" class="btn" target="_blank">
+                📱 Télécharger Busol
+            </a>
         </div>
     </div>
 
     <script>
+        // Configuration
+        const AUTO_REDIRECT_DELAY = 1000; // 1 seconde
+        const SHOW_CONTENT_DELAY = 3000;  // 3 secondes
+        
         // Extraire les paramètres de l'URL
         const urlParams = new URLSearchParams(window.location.search);
         const busolCode = urlParams.get('code');
         const title = urlParams.get('title') || 'Adresse partagée';
         
+        console.log('🔗 Paramètres reçus:', { busolCode, title });
+        
         // Construire le lien custom scheme
-        const busolLink = `busol://share?code=${busolCode}&title=${encodeURIComponent(title)}`;
+        const busolLink = busolCode 
+            ? `busol://share?code=${busolCode}&title=${encodeURIComponent(title)}`
+            : null;
         
-        // Remplir les informations
-        document.getElementById('address-title').textContent = decodeURIComponent(title);
-        document.getElementById('busol-code').textContent = busolCode;
-        document.getElementById('open-app-btn').href = busolLink;
+        console.log('🎯 Lien généré:', busolLink);
         
-        // Fonction de redirection automatique
-        function attemptAppOpen() {
-            if (busolCode) {
-                console.log('Tentative ouverture app avec:', busolLink);
+        function showStatus(message, type = 'loading') {
+            const container = document.getElementById('status-container');
+            container.innerHTML = `<div class="status status-${type}">${message}</div>`;
+        }
+        
+        function updateContent() {
+            if (!busolCode) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                return;
+            }
+            
+            // Remplir les informations
+            document.getElementById('address-title').textContent = decodeURIComponent(title);
+            document.getElementById('busol-code').textContent = busolCode;
+            document.getElementById('open-app-btn').href = busolLink;
+        }
+        
+        function attemptAppRedirect() {
+            if (!busolLink) {
+                console.error('❌ Pas de lien à rediriger');
+                return;
+            }
+            
+            console.log('🚀 Tentative de redirection vers:', busolLink);
+            
+            // Méthode 1: Redirection directe
+            try {
+                window.location.href = busolLink;
+                showStatus('✅ Redirection vers l\'application...', 'success');
+            } catch (e) {
+                console.warn('⚠️ Redirection directe échouée:', e);
                 
-                // Créer un lien invisible et cliquer dessus
-                const link = document.createElement('a');
-                link.href = busolLink;
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                
+                // Méthode 2: Lien invisible
                 try {
+                    const link = document.createElement('a');
+                    link.href = busolLink;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
                     link.click();
-                } catch (e) {
-                    console.log('Erreur clic automatique:', e);
+                    document.body.removeChild(link);
+                    showStatus('🔄 Tentative d\'ouverture...', 'loading');
+                } catch (e2) {
+                    console.error('❌ Toutes les méthodes ont échoué:', e2);
+                    showStatus('⚠️ Cliquez sur le bouton pour ouvrir l\'app', 'error');
                 }
-                
-                document.body.removeChild(link);
-                
-                // Afficher le contenu après tentative
-                setTimeout(() => {
-                    document.getElementById('loading').style.display = 'none';
-                    document.getElementById('content').style.display = 'block';
-                }, 2000);
-            } else {
-                // Pas de code, afficher directement le contenu
-                document.getElementById('loading').innerHTML = '<h2>❌ Lien invalide</h2><p>Aucun code Busol trouvé</p>';
             }
         }
         
-        // Démarrer la redirection après chargement
-        window.addEventListener('load', () => {
-            setTimeout(attemptAppOpen, 500);
-        });
+        function showManualControls() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+        }
         
         // Gestion du clic manuel
         document.getElementById('open-app-btn').addEventListener('click', (e) => {
             e.preventDefault();
-            window.location.href = busolLink;
+            if (busolLink) {
+                console.log('👆 Clic manuel sur le bouton');
+                showStatus('🚀 Ouverture de l\'application...', 'loading');
+                window.location.href = busolLink;
+            }
+        });
+        
+        // Démarrage automatique
+        window.addEventListener('load', () => {
+            console.log('📱 Page chargée, début du processus');
+            
+            updateContent();
+            
+            if (busolCode) {
+                // Redirection automatique après délai
+                setTimeout(() => {
+                    attemptAppRedirect();
+                }, AUTO_REDIRECT_DELAY);
+                
+                // Affichage des contrôles manuels après délai
+                setTimeout(() => {
+                    showManualControls();
+                }, SHOW_CONTENT_DELAY);
+            } else {
+                // Pas de code, afficher l'erreur immédiatement
+                showManualControls();
+            }
+        });
+        
+        // Gestion de la visibilité (détection si l'app s'est ouverte)
+        let isAppOpened = false;
+        
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                isAppOpened = true;
+                console.log('📱 App probablement ouverte (page cachée)');
+            } else if (isAppOpened) {
+                console.log('🔄 Retour sur la page');
+                showStatus('👋 De retour ! L\'app ne s\'est pas ouverte ?', 'error');
+            }
+        });
+        
+        // Log des erreurs
+        window.addEventListener('error', (e) => {
+            console.error('❌ Erreur page:', e);
         });
     </script>
 </body>
