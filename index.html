@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busol - Ouverture...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #6B9B8A 0%, #4A7C59 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #D4AF7A;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #D4AF7A;
+            color: #2D3E3E;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #B8944A;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn-outline:hover {
+            background: white;
+            color: #6B9B8A;
+        }
+        
+        .address-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #D4AF7A;
+        }
+        
+        .code {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">BUSOL</div>
+        
+        <div id="loading">
+            <div class="spinner"></div>
+            <h2>Ouverture de l'application...</h2>
+            <p>Redirection automatique en cours</p>
+        </div>
+        
+        <div id="content" style="display: none;">
+            <h2>🔗 Adresse Partagée</h2>
+            
+            <div class="address-info">
+                <h3 id="address-title">Chargement...</h3>
+                <p>Code Busol : <span class="code" id="busol-code"></span></p>
+            </div>
+            
+            <a href="#" id="open-app-btn" class="btn">
+                📱 Ouvrir dans Busol
+            </a>
+            
+            <br>
+            
+            <a href="https://play.google.com/store/search?q=busol" class="btn btn-outline">
+                ⬇️ Télécharger Busol
+            </a>
+            
+            <p style="font-size: 14px; opacity: 0.8; margin-top: 20px;">
+                Si l'app ne s'ouvre pas automatiquement, utilisez le bouton ci-dessus
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Extraire les paramètres de l'URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const busolCode = urlParams.get('code');
+        const title = urlParams.get('title') || 'Adresse partagée';
+        
+        // Construire le lien custom scheme
+        const busolLink = `busol://share?code=${busolCode}&title=${encodeURIComponent(title)}`;
+        
+        // Remplir les informations
+        document.getElementById('address-title').textContent = decodeURIComponent(title);
+        document.getElementById('busol-code').textContent = busolCode;
+        document.getElementById('open-app-btn').href = busolLink;
+        
+        // Fonction de redirection automatique
+        function attemptAppOpen() {
+            if (busolCode) {
+                console.log('Tentative ouverture app avec:', busolLink);
+                
+                // Créer un lien invisible et cliquer dessus
+                const link = document.createElement('a');
+                link.href = busolLink;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                
+                try {
+                    link.click();
+                } catch (e) {
+                    console.log('Erreur clic automatique:', e);
+                }
+                
+                document.body.removeChild(link);
+                
+                // Afficher le contenu après tentative
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('content').style.display = 'block';
+                }, 2000);
+            } else {
+                // Pas de code, afficher directement le contenu
+                document.getElementById('loading').innerHTML = '<h2>❌ Lien invalide</h2><p>Aucun code Busol trouvé</p>';
+            }
+        }
+        
+        // Démarrer la redirection après chargement
+        window.addEventListener('load', () => {
+            setTimeout(attemptAppOpen, 500);
+        });
+        
+        // Gestion du clic manuel
+        document.getElementById('open-app-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = busolLink;
+        });
+    </script>
+</body>
+</html>
